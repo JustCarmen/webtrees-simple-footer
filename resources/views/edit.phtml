@@ -4,6 +4,8 @@ use Fisharebest\Webtrees\Http\RequestHandlers\ControlPanel;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersPage;
 use Fisharebest\Webtrees\I18N;
 
+$title = I18N::translate('Edit footer');
+
 ?>
 
 <?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => I18N::translate('Control panel'), route(ModulesFootersPage::class) => I18N::translate('Footers'), $title]]) ?>
@@ -12,35 +14,79 @@ use Fisharebest\Webtrees\I18N;
 
 <form method="post" name="jc-simple-footer" class="form-horizontal">
     <?= csrf_field() ?>
-    <div class="row mb-3">
-        <label for="footer-text" class="col-sm-3 col-form-label">
-            <?= I18N::translate('Footer') ?>
-        </label>
-        <div class="col-sm-9">
-            <input type="text" class="form-control" name="footer-text" id="footer-text" value="<?= e($footer_text) ?>">
-            <div class="form-text">
-                <?= I18N::translate('Leave the page title and text blank if you only want an additional footer to add your credits or copyright, for example.') ?>
+    <div id="jc-simple-footer-items">
+        <?php foreach ($footer_items ?? [] as $index => $item): ?>
+            <fieldset class="jc-simple-footer-item border rounded p-3 mb-3">
+                <div class="row mb-3">
+                    <label for="footer-text-<?= $index ?>" class="col-sm-3 col-form-label">
+                        <?= I18N::translate('Footer') ?>
+                    </label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" name="footer-text[]" id="footer-text-<?= $index ?>"
+                            value="<?= e($item['footer_text']) ?>">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label for="page-title-<?= $index ?>" class="col-sm-3 col-form-label">
+                        <?= I18N::translate('Page title') ?>
+                    </label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" name="page-title[]" id="page-title-<?= $index ?>"
+                            value="<?= e($item['page_title']) ?>">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label for="page-body-<?= $index ?>" class="col-sm-3 col-form-label">
+                        <?= I18N::translate('Page text') ?>
+                    </label>
+                    <div class="col-sm-9">
+                        <textarea name="page-body[]" id="page-body-<?= $index ?>" class="form-control html-edit" rows="10"><?= e($item['page_body']) ?></textarea>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button type="button" class="btn btn-outline-danger jc-simple-footer-remove">
+                        <?= I18N::translate('remove') ?>
+                    </button>
+                </div>
+            </fieldset>
+        <?php endforeach ?>
+    </div>
+
+    <template id="jc-simple-footer-template">
+        <fieldset class="jc-simple-footer-item border rounded p-3 mb-3">
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label"><?= I18N::translate('Footer') ?></label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="footer-text[]" value="">
+                </div>
             </div>
-        </div>
-    </div>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label"><?= I18N::translate('Page title') ?></label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="page-title[]" value="">
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label"><?= I18N::translate('Page text') ?></label>
+                <div class="col-sm-9">
+                    <textarea name="page-body[]" class="form-control html-edit" rows="10"></textarea>
+                </div>
+            </div>
+            <div class="text-end">
+                <button type="button" class="btn btn-outline-danger jc-simple-footer-remove">
+                    <?= I18N::translate('remove') ?>
+                </button>
+            </div>
+        </fieldset>
+    </template>
 
-    <div class="row mb-3">
-        <label for="page-title" class="col-sm-3 col-form-label">
-            <?= I18N::translate('Page title') ?>
-        </label>
-        <div class="col-sm-9">
-            <input type="text" class="form-control" name="page-title" id="page-title"
-                value="<?= e($page_title) ?>">
-        </div>
+    <div class="mb-3">
+        <button type="button" class="btn btn-outline-secondary" id="jc-simple-footer-add">
+            <?= I18N::translate('Add footer item') ?>
+        </button>
     </div>
-
-    <div class="row mb-3">
-        <label for="page-body" class="col-sm-3 col-form-label">
-            <?= I18N::translate('Page text') ?>
-        </label>
-        <div class="col-sm-9">
-            <textarea name="page-body" id="page-body" class="form-control html-edit" rows="10"><?= e($page_body) ?></textarea>
-        </div>
+    <div class="form-text mb-3">
+        <?= I18N::translate('Leave the page title and text blank if you only want an additional footer to add your credits or copyright, for example.') ?>
     </div>
 
     <div class="row mb-3">
@@ -52,3 +98,40 @@ use Fisharebest\Webtrees\I18N;
         </div>
     </div>
 </form>
+
+<script>
+    (function () {
+        const container = document.getElementById('jc-simple-footer-items');
+
+        document.getElementById('jc-simple-footer-add').addEventListener('click', function () {
+            const index = container.querySelectorAll('.jc-simple-footer-item').length;
+            const template = document.getElementById('jc-simple-footer-template');
+            const clone = template.content.cloneNode(true);
+            const item = clone.querySelector('.jc-simple-footer-item');
+            const footerText = clone.querySelector('[name="footer-text[]"]');
+            const pageTitle = clone.querySelector('[name="page-title[]"]');
+            const pageBody = clone.querySelector('[name="page-body[]"]');
+            const labels = item.querySelectorAll('label');
+
+            footerText.id = 'footer-text-' + index;
+            pageTitle.id = 'page-title-' + index;
+            pageBody.id = 'page-body-' + index;
+            labels[0].htmlFor = footerText.id;
+            labels[1].htmlFor = pageTitle.id;
+            labels[2].htmlFor = pageBody.id;
+
+            container.appendChild(clone);
+
+            if (window.CKEDITOR) {
+                CKEDITOR.replace(pageBody.id);
+            }
+        });
+
+        container.addEventListener('click', function (event) {
+            const remove = event.target.closest('.jc-simple-footer-remove');
+            if (remove) {
+                remove.closest('.jc-simple-footer-item').remove();
+            }
+        });
+    }());
+</script>

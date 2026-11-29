@@ -23,6 +23,18 @@ use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleFooterInterface;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersAction;
 
+use function array_column;
+use function file_exists;
+use function htmlentities;
+use function in_array;
+use function is_array;
+use function json_decode;
+use function json_encode;
+use function preg_match;
+use function preg_replace;
+use function strtolower;
+use function trim;
+
 /**
  * Anonymous class - provide a custom footer (link) and page
  */
@@ -32,7 +44,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
     use ModuleFooterTrait;
     use ModuleConfigTrait;
 
-    protected const ROUTE_URL   = '/tree/{tree}/jc-simple-footer-1/{footer}';
+    protected const ROUTE_URL   = '/tree/{tree}/jc-simple-footer/{footer}';
 
     // Module constants
     public const CUSTOM_AUTHOR = 'JustCarmen';
@@ -49,11 +61,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
     public function title(): string
     {
         /* I18N: Name of a module */
-        if ($this->getPreference('footer-text')){
-            return I18N::translate('Simple footer module') . ' - ' . $this->getPreference('footer-text');
-        } else {
-            return I18N::translate('Simple footer module');
-        }
+        return I18N::translate('Simple footer module');
     }
 
     /**
@@ -137,10 +145,8 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $this->layout = 'layouts/administration';
 
         return $this->viewResponse($this->name() . '::edit', [
-            'title'             => $this->title(),
-            'footer_text'  => $this->getPreference('footer-text'),
-            'page_title'        => $this->getPreference('page-title'),
-            'page_body'         => $this->getPreference('page-body'),
+            'title'         => $this->title(),
+            'footer_items'  => $this->getFooterItems(),
         ]);
     }
 
@@ -154,10 +160,36 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
         $params = (array) $request->getParsedBody();
+        $footer_text = (array) ($params['footer-text'] ?? []);
+        $page_title  = (array) ($params['page-title'] ?? []);
+        $page_body   = (array) ($params['page-body'] ?? []);
+        $items       = [];
 
-        $this->setPreference('footer-text', $params['footer-text']);
-        $this->setPreference('page-title', $params['page-title']);
-        $this->setPreference('page-body', $params['page-body']);
+        foreach ($footer_text as $index => $text) {
+            $text = trim((string) $text);
+
+            if ($text === '') {
+                continue;
+            }
+
+            $base_id = $this->getSlug($text);
+            $id      = $base_id;
+            $suffix  = 2;
+
+            while (in_array($id, array_column($items, 'id'), true)) {
+                $id = $base_id . '-' . $suffix;
+                $suffix++;
+            }
+
+            $items[] = [
+                'id'          => $id,
+                'footer_text' => $text,
+                'page_title'  => trim((string) ($page_title[$index] ?? '')),
+                'page_body'   => (string) ($page_body[$index] ?? ''),
+            ];
+        }
+
+        $this->setPreference('footer-items', json_encode($items, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
         $message = I18N::translate('The preferences for the module “%s” have been updated.', $this->title());
         FlashMessages::addMessage($message, 'success');
@@ -175,17 +207,22 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
     public function getFooter(ServerRequestInterface $request): string
     {
         $tree = $request->getAttribute('tree');
+        $footer = '';
 
-        $url = route(self::class, [
-            'tree'      => $tree ? $tree->name() : null,
-            'footer'    => $this->getSlug($this->getPreference('footer-text'))
-        ]);
+        foreach ($this->getFooterItems() as $item) {
+            $url = route(self::class, [
+                'tree'   => $tree ? $tree->name() : null,
+                'footer' => $item['id']
+            ]);
 
-        return view($this->name() . '::footer', [
-            'link' => (bool)$this->getPreference('page-title') !== "" && $this->getPreference('page-body') !== "",
-            'url' => $url,
-            'footer_text' => $this->getPreference('footer-text'),
-        ]);
+            $footer .= view($this->name() . '::footer', [
+                'link'        => $item['page_title'] !== '' && $item['page_body'] !== '',
+                'url'         => $url,
+                'footer_text' => $item['footer_text'],
+            ]);
+        }
+
+        return $footer;
     }
 
     /**
@@ -198,8 +235,25 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $tree = $request->getAttribute('tree');
         assert($tree instanceof Tree);
 
-        $page_title = $this->getPreference('page-title');
-        $page_body  = $this->getPreference('page-body');
+        $footer = $request->getAttribute('footer');
+        $items  = $this->getFooterItems();
+        $item   = null;
+
+        foreach ($items as $candidate) {
+            if ($candidate['id'] === $footer) {
+                $item = $candidate;
+                break;
+            }
+        }
+
+        $item = $item ?? $items[0] ?? [
+            'footer_text' => '',
+            'page_title'  => '',
+            'page_body'   => '',
+        ];
+
+        $page_title = $item['page_title'];
+        $page_body  = $item['page_body'];
 
         return $this->viewResponse($this->name() . '::page', [
             'tree'          => $tree,
@@ -214,9 +268,68 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
     /**
      * Get the url slug for this page
      */
-    public function getSlug($string): String
+    public function getSlug(string $string): string
     {
         return preg_replace('/\s+/', '-', strtolower(preg_replace("/&([a-z])[a-z]+;/i", "$1", htmlentities($string))));
+    }
+
+    /**
+     * Load multiple footer items, with a fallback for existing installations.
+     *
+     * @return array<int,array{id:string,footer_text:string,page_title:string,page_body:string}>
+     */
+    private function getFooterItems(): array
+    {
+        $stored = $this->getPreference('footer-items');
+
+        if ($stored !== '') {
+            try {
+                $items = json_decode($stored, true, 512, JSON_THROW_ON_ERROR);
+            } catch (\JsonException) {
+                $items = null;
+            }
+
+            if (is_array($items)) {
+                $valid = [];
+
+                foreach ($items as $item) {
+                    if (!is_array($item)) {
+                        continue;
+                    }
+
+                    $footer_text = trim((string) ($item['footer_text'] ?? ''));
+
+                    if ($footer_text === '') {
+                        continue;
+                    }
+
+                    $id = trim((string) ($item['id'] ?? ''));
+                    $valid[] = [
+                        'id'          => preg_match('/^[a-zA-Z0-9_-]+$/', $id) === 1
+                            ? $id
+                            : $this->getSlug($footer_text),
+                        'footer_text' => $footer_text,
+                        'page_title'  => trim((string) ($item['page_title'] ?? '')),
+                        'page_body'   => (string) ($item['page_body'] ?? ''),
+                    ];
+                }
+
+                return $valid;
+            }
+        }
+
+        $footer_text = trim((string) $this->getPreference('footer-text'));
+
+        if ($footer_text === '') {
+            return [];
+        }
+
+        return [[
+            'id'          => $this->getSlug($footer_text),
+            'footer_text' => $footer_text,
+            'page_title'  => trim((string) $this->getPreference('page-title')),
+            'page_body'   => (string) $this->getPreference('page-body'),
+        ]];
     }
 
     /**
