@@ -5,7 +5,7 @@ use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersPage;
 use Fisharebest\Webtrees\I18N;
 
 /**
- * @var array<int,array{id:string,footer_text:string,page_title:string,page_body:string,languages:array<int,string>,gedcom_id:int|null}> $footer_items
+ * @var array<int,array{id:string,footer_text:string,page_title:string,page_body:string,translation_group:string,languages:array<int,string>,gedcom_id:int|null}> $footer_items
  * @var array<int|string,string> $tree_ids
  */
 
@@ -46,6 +46,18 @@ $title = I18N::translate('Edit footer');
                     </label>
                     <div class="col-sm-9">
                         <textarea name="page-body[]" id="page-body-<?= $index ?>" class="form-control html-edit" rows="10"><?= e($item['page_body']) ?></textarea>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label jc-simple-footer-translation-group-label" for="translation-group-<?= $index ?>">
+                        <?= I18N::translate('Translation group') ?>
+                    </label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" name="translation-group[]" id="translation-group-<?= $index ?>"
+                            value="<?= e($item['translation_group']) ?>">
+                        <div class="form-text">
+                            <?= I18N::translate('Use the same translation group for language versions of the same page.') ?>
+                        </div>
                     </div>
                 </div>
                 <div class="row mb-3">
@@ -116,6 +128,18 @@ $title = I18N::translate('Edit footer');
                 <label class="col-sm-3 col-form-label"><?= I18N::translate('Page text') ?></label>
                 <div class="col-sm-9">
                     <textarea name="page-body[]" class="form-control html-edit" rows="10"></textarea>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label jc-simple-footer-translation-group-label" for="translation-group-__INDEX__">
+                    <?= I18N::translate('Translation group') ?>
+                </label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" name="translation-group[]" id="translation-group-__INDEX__"
+                        value="">
+                    <div class="form-text">
+                        <?= I18N::translate('Use the same translation group for language versions of the same page.') ?>
+                    </div>
                 </div>
             </div>
             <div class="row mb-3">
@@ -209,16 +233,20 @@ $title = I18N::translate('Edit footer');
             const footerText = clone.querySelector('[name="footer-text[]"]');
             const pageTitle = clone.querySelector('[name="page-title[]"]');
             const pageBody = clone.querySelector('[name="page-body[]"]');
+            const translationGroup = clone.querySelector('[name="translation-group[]"]');
             const treeSelect = item.querySelector('.jc-simple-footer-tree');
             const treeLabel = item.querySelector('.jc-simple-footer-tree-label');
+            const translationGroupLabel = item.querySelector('.jc-simple-footer-translation-group-label');
             const labels = item.querySelectorAll('label');
 
             footerText.id = 'footer-text-' + index;
             pageTitle.id = 'page-title-' + index;
             pageBody.id = 'page-body-' + index;
+            translationGroup.id = 'translation-group-' + index;
             labels[0].htmlFor = footerText.id;
             labels[1].htmlFor = pageTitle.id;
             labels[2].htmlFor = pageBody.id;
+            translationGroupLabel.htmlFor = translationGroup.id;
             treeSelect.id = 'footer-tree-' + index;
             treeSelect.name = 'gedcom_id[' + index + ']';
             treeLabel.htmlFor = treeSelect.id;
