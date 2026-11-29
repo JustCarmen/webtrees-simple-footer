@@ -209,16 +209,17 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $tree = $request->getAttribute('tree');
         $footer = '';
 
-        foreach ($this->getFooterItems() as $item) {
+        foreach ($this->getFooterItems() as $index => $item) {
             $url = route(self::class, [
                 'tree'   => $tree ? $tree->name() : null,
                 'footer' => $item['id']
             ]);
 
             $footer .= view($this->name() . '::footer', [
-                'link'        => $item['page_title'] !== '' && $item['page_body'] !== '',
-                'url'         => $url,
-                'footer_text' => $item['footer_text'],
+                'link'          => $item['page_title'] !== '' && $item['page_body'] !== '',
+                'url'           => $url,
+                'footer_text'   => $item['footer_text'],
+                'footer_number' => $index + 1,
             ]);
         }
 

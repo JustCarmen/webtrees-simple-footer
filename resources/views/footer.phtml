@@ -2,12 +2,16 @@
 
 use Fisharebest\Webtrees\I18N;
 
-/** @var string $footer_text */
-/** @var string $url */
-/** @var bool $link */
+/**
+ * @var string $footer_text
+ * @var string $url
+ * @var bool $link
+ * @var int $footer_number
+ */
+
 ?>
 
-<div class="wt-footer jc-simple-footer text-center my-2">
+<div class="wt-footer jc-simple-footer jc-simple-footer-<?= $footer_number ?> text-center my-2">
     <?php if ($link): ?>
     <a href="<?= e($url) ?>">
         <?= I18N::translate($footer_text) ?>
