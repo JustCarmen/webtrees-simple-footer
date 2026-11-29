@@ -44,6 +44,14 @@ $title = I18N::translate('Edit footer');
                     </div>
                 </div>
                 <div class="text-end">
+                    <button type="button" class="btn btn-outline-secondary jc-simple-footer-up"
+                        aria-label="<?= e(I18N::translate('Move up')) ?>" title="<?= e(I18N::translate('Move up')) ?>">
+                        <?= view('icons/arrow-up') ?>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary jc-simple-footer-down"
+                        aria-label="<?= e(I18N::translate('Move down')) ?>" title="<?= e(I18N::translate('Move down')) ?>">
+                        <?= view('icons/arrow-down') ?>
+                    </button>
                     <button type="button" class="btn btn-outline-danger jc-simple-footer-remove">
                         <?= I18N::translate('remove') ?>
                     </button>
@@ -73,6 +81,14 @@ $title = I18N::translate('Edit footer');
                 </div>
             </div>
             <div class="text-end">
+                <button type="button" class="btn btn-outline-secondary jc-simple-footer-up"
+                    aria-label="<?= e(I18N::translate('Move up')) ?>" title="<?= e(I18N::translate('Move up')) ?>">
+                    <?= view('icons/arrow-up') ?>
+                </button>
+                <button type="button" class="btn btn-outline-secondary jc-simple-footer-down"
+                    aria-label="<?= e(I18N::translate('Move down')) ?>" title="<?= e(I18N::translate('Move down')) ?>">
+                    <?= view('icons/arrow-down') ?>
+                </button>
                 <button type="button" class="btn btn-outline-danger jc-simple-footer-remove">
                     <?= I18N::translate('remove') ?>
                 </button>
@@ -103,6 +119,15 @@ $title = I18N::translate('Edit footer');
     (function () {
         const container = document.getElementById('jc-simple-footer-items');
 
+        const updateMoveButtons = function () {
+            const items = container.querySelectorAll('.jc-simple-footer-item');
+
+            items.forEach(function (item, index) {
+                item.querySelector('.jc-simple-footer-up').disabled = index === 0;
+                item.querySelector('.jc-simple-footer-down').disabled = index === items.length - 1;
+            });
+        };
+
         document.getElementById('jc-simple-footer-add').addEventListener('click', function () {
             const index = container.querySelectorAll('.jc-simple-footer-item').length;
             const template = document.getElementById('jc-simple-footer-template');
@@ -121,6 +146,7 @@ $title = I18N::translate('Edit footer');
             labels[2].htmlFor = pageBody.id;
 
             container.appendChild(clone);
+            updateMoveButtons();
 
             if (window.CKEDITOR) {
                 CKEDITOR.replace(pageBody.id);
@@ -128,10 +154,35 @@ $title = I18N::translate('Edit footer');
         });
 
         container.addEventListener('click', function (event) {
+            const moveUp = event.target.closest('.jc-simple-footer-up');
+            if (moveUp) {
+                const item = moveUp.closest('.jc-simple-footer-item');
+                const previous = item.previousElementSibling;
+                if (previous) {
+                    container.insertBefore(item, previous);
+                    updateMoveButtons();
+                }
+                return;
+            }
+
+            const moveDown = event.target.closest('.jc-simple-footer-down');
+            if (moveDown) {
+                const item = moveDown.closest('.jc-simple-footer-item');
+                const next = item.nextElementSibling;
+                if (next) {
+                    container.insertBefore(next, item);
+                    updateMoveButtons();
+                }
+                return;
+            }
+
             const remove = event.target.closest('.jc-simple-footer-remove');
             if (remove) {
                 remove.closest('.jc-simple-footer-item').remove();
+                updateMoveButtons();
             }
         });
+
+        updateMoveButtons();
     }());
 </script>
