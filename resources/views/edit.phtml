@@ -4,6 +4,11 @@ use Fisharebest\Webtrees\Http\RequestHandlers\ControlPanel;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersPage;
 use Fisharebest\Webtrees\I18N;
 
+/**
+ * @var array<int,array{id:string,footer_text:string,page_title:string,page_body:string,languages:array<int,string>,gedcom_id:int|null}> $footer_items
+ * @var array<int|string,string> $tree_ids
+ */
+
 $title = I18N::translate('Edit footer');
 
 ?>
@@ -43,6 +48,39 @@ $title = I18N::translate('Edit footer');
                         <textarea name="page-body[]" id="page-body-<?= $index ?>" class="form-control html-edit" rows="10"><?= e($item['page_body']) ?></textarea>
                     </div>
                 </div>
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label">
+                        <?= I18N::translate('Show this block for which languages') ?>
+                    </label>
+                    <div class="col-sm-9">
+                        <div style="columns: auto 12rem">
+                            <?php foreach (I18N::activeLocales() as $locale): ?>
+                                <div class="form-check">
+                                    <label title="<?= e($locale->languageTag()) ?>">
+                                        <input class="form-check-input" type="checkbox" name="languages[<?= $index ?>][]"
+                                            value="<?= e($locale->languageTag()) ?>"
+                                            <?= in_array($locale->languageTag(), $item['languages'], true) ? 'checked' : '' ?>>
+                                        <?= e($locale->endonym()) ?>
+                                    </label>
+                                </div>
+                            <?php endforeach ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label jc-simple-footer-tree-label" for="footer-tree-<?= $index ?>">
+                        <?= I18N::translate('Family tree') ?>
+                    </label>
+                    <div class="col-sm-9">
+                        <?= view('components/select', [
+                            'name'     => 'gedcom_id[' . $index . ']',
+                            'id'       => 'footer-tree-' . $index,
+                            'class'    => 'jc-simple-footer-tree',
+                            'selected' => $item['gedcom_id'] ?? '',
+                            'options'  => $tree_ids,
+                        ]) ?>
+                    </div>
+                </div>
                 <div class="text-end">
                     <button type="button" class="btn btn-outline-secondary jc-simple-footer-up"
                         aria-label="<?= e(I18N::translate('Move up')) ?>" title="<?= e(I18N::translate('Move up')) ?>">
@@ -78,6 +116,38 @@ $title = I18N::translate('Edit footer');
                 <label class="col-sm-3 col-form-label"><?= I18N::translate('Page text') ?></label>
                 <div class="col-sm-9">
                     <textarea name="page-body[]" class="form-control html-edit" rows="10"></textarea>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">
+                    <?= I18N::translate('Show this block for which languages') ?>
+                </label>
+                <div class="col-sm-9">
+                    <div style="columns: auto 12rem">
+                        <?php foreach (I18N::activeLocales() as $locale): ?>
+                            <div class="form-check">
+                                <label title="<?= e($locale->languageTag()) ?>">
+                                    <input class="form-check-input" type="checkbox" name="languages[__INDEX__][]"
+                                        value="<?= e($locale->languageTag()) ?>">
+                                    <?= e($locale->endonym()) ?>
+                                </label>
+                            </div>
+                        <?php endforeach ?>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label jc-simple-footer-tree-label" for="footer-tree-__INDEX__">
+                    <?= I18N::translate('Family tree') ?>
+                </label>
+                <div class="col-sm-9">
+                    <?= view('components/select', [
+                        'name'     => 'gedcom_id[__INDEX__]',
+                        'id'       => 'footer-tree-__INDEX__',
+                        'class'    => 'jc-simple-footer-tree',
+                        'selected' => '',
+                        'options'  => $tree_ids,
+                    ]) ?>
                 </div>
             </div>
             <div class="text-end">
@@ -118,6 +188,8 @@ $title = I18N::translate('Edit footer');
 <script>
     (function () {
         const container = document.getElementById('jc-simple-footer-items');
+        const form = document.querySelector('form[name="jc-simple-footer"]');
+        let nextItemIndex = container.querySelectorAll('.jc-simple-footer-item').length;
 
         const updateMoveButtons = function () {
             const items = container.querySelectorAll('.jc-simple-footer-item');
@@ -129,13 +201,16 @@ $title = I18N::translate('Edit footer');
         };
 
         document.getElementById('jc-simple-footer-add').addEventListener('click', function () {
-            const index = container.querySelectorAll('.jc-simple-footer-item').length;
+            const index = nextItemIndex;
+            nextItemIndex++;
             const template = document.getElementById('jc-simple-footer-template');
             const clone = template.content.cloneNode(true);
             const item = clone.querySelector('.jc-simple-footer-item');
             const footerText = clone.querySelector('[name="footer-text[]"]');
             const pageTitle = clone.querySelector('[name="page-title[]"]');
             const pageBody = clone.querySelector('[name="page-body[]"]');
+            const treeSelect = item.querySelector('.jc-simple-footer-tree');
+            const treeLabel = item.querySelector('.jc-simple-footer-tree-label');
             const labels = item.querySelectorAll('label');
 
             footerText.id = 'footer-text-' + index;
@@ -144,6 +219,12 @@ $title = I18N::translate('Edit footer');
             labels[0].htmlFor = footerText.id;
             labels[1].htmlFor = pageTitle.id;
             labels[2].htmlFor = pageBody.id;
+            treeSelect.id = 'footer-tree-' + index;
+            treeSelect.name = 'gedcom_id[' + index + ']';
+            treeLabel.htmlFor = treeSelect.id;
+            item.querySelectorAll('[name^="languages["]').forEach(function (input) {
+                input.name = 'languages[' + index + '][]';
+            });
 
             container.appendChild(clone);
             updateMoveButtons();
@@ -181,6 +262,15 @@ $title = I18N::translate('Edit footer');
                 remove.closest('.jc-simple-footer-item').remove();
                 updateMoveButtons();
             }
+        });
+
+        form.addEventListener('submit', function () {
+            container.querySelectorAll('.jc-simple-footer-item').forEach(function (item, index) {
+                item.querySelectorAll('[name^="languages["]').forEach(function (input) {
+                    input.name = 'languages[' + index + '][]';
+                });
+                item.querySelector('.jc-simple-footer-tree').name = 'gedcom_id[' + index + ']';
+            });
         });
 
         updateMoveButtons();

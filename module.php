@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace JustCarmen\Webtrees\Module\SimpleFooter;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\View;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Services\TreeService;
 use Psr\Http\Message\ResponseInterface;
 use Fisharebest\Localization\Translation;
 use Psr\Http\Message\ServerRequestInterface;
@@ -24,6 +26,8 @@ use Fisharebest\Webtrees\Module\ModuleFooterInterface;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersAction;
 
 use function array_column;
+use function array_filter;
+use function array_values;
 use function file_exists;
 use function htmlentities;
 use function in_array;
@@ -147,6 +151,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         return $this->viewResponse($this->name() . '::edit', [
             'title'         => $this->title(),
             'footer_items'  => $this->getFooterItems(),
+            'tree_ids'      => $this->getTreeOptions(),
         ]);
     }
 
@@ -163,6 +168,8 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $footer_text = (array) ($params['footer-text'] ?? []);
         $page_title  = (array) ($params['page-title'] ?? []);
         $page_body   = (array) ($params['page-body'] ?? []);
+        $languages   = (array) ($params['languages'] ?? []);
+        $gedcom_ids  = (array) ($params['gedcom_id'] ?? []);
         $items       = [];
 
         foreach ($footer_text as $index => $text) {
@@ -181,11 +188,19 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
                 $suffix++;
             }
 
+            $item_languages = (array) ($languages[$index] ?? []);
+            $gedcom_id      = trim((string) ($gedcom_ids[$index] ?? ''));
+
             $items[] = [
                 'id'          => $id,
                 'footer_text' => $text,
                 'page_title'  => trim((string) ($page_title[$index] ?? '')),
                 'page_body'   => (string) ($page_body[$index] ?? ''),
+                'languages'   => array_values(array_filter(
+                    $item_languages,
+                    static fn ($language): bool => is_string($language) && $language !== ''
+                )),
+                'gedcom_id'   => $gedcom_id === '' ? null : (int) $gedcom_id,
             ];
         }
 
@@ -210,6 +225,10 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $footer = '';
 
         foreach ($this->getFooterItems() as $index => $item) {
+            if (!$this->isItemVisible($item, $tree instanceof Tree ? $tree : null, I18N::languageTag())) {
+                continue;
+            }
+
             $url = route(self::class, [
                 'tree'   => $tree ? $tree->name() : null,
                 'footer' => $item['id']
@@ -239,19 +258,18 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
         $footer = $request->getAttribute('footer');
         $items  = $this->getFooterItems();
         $item   = null;
+        $language = I18N::languageTag();
 
         foreach ($items as $candidate) {
-            if ($candidate['id'] === $footer) {
+            if ($candidate['id'] === $footer && $this->isItemVisible($candidate, $tree, $language)) {
                 $item = $candidate;
                 break;
             }
         }
 
-        $item = $item ?? $items[0] ?? [
-            'footer_text' => '',
-            'page_title'  => '',
-            'page_body'   => '',
-        ];
+        if ($item === null) {
+            throw new HttpNotFoundException();
+        }
 
         $page_title = $item['page_title'];
         $page_body  = $item['page_body'];
@@ -277,7 +295,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
     /**
      * Load multiple footer items, with a fallback for existing installations.
      *
-     * @return array<int,array{id:string,footer_text:string,page_title:string,page_body:string}>
+     * @return array<int,array{id:string,footer_text:string,page_title:string,page_body:string,languages:array<int,string>,gedcom_id:int|null}>
      */
     private function getFooterItems(): array
     {
@@ -305,6 +323,10 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
                     }
 
                     $id = trim((string) ($item['id'] ?? ''));
+                    $languages = $item['languages'] ?? [];
+                    $languages = is_array($languages) ? $languages : [];
+                    $gedcom_id = (int) ($item['gedcom_id'] ?? 0);
+
                     $valid[] = [
                         'id'          => preg_match('/^[a-zA-Z0-9_-]+$/', $id) === 1
                             ? $id
@@ -312,6 +334,11 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
                         'footer_text' => $footer_text,
                         'page_title'  => trim((string) ($item['page_title'] ?? '')),
                         'page_body'   => (string) ($item['page_body'] ?? ''),
+                        'languages'   => array_values(array_filter(
+                            $languages,
+                            static fn ($language): bool => is_string($language) && $language !== ''
+                        )),
+                        'gedcom_id'   => $gedcom_id > 0 ? $gedcom_id : null,
                     ];
                 }
 
@@ -330,7 +357,30 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
             'footer_text' => $footer_text,
             'page_title'  => trim((string) $this->getPreference('page-title')),
             'page_body'   => (string) $this->getPreference('page-body'),
+            'languages'   => [],
+            'gedcom_id'   => null,
         ]];
+    }
+
+    /**
+     * @return array<int|string,string>
+     */
+    private function getTreeOptions(): array
+    {
+        $trees = Registry::container()->get(TreeService::class)->all()
+            ->mapWithKeys(static fn (Tree $tree): array => [$tree->id() => $tree->title()])
+            ->all();
+
+        return ['' => I18N::translate('All')] + $trees;
+    }
+
+    /**
+     * @param array{id:string,footer_text:string,page_title:string,page_body:string,languages:array<int,string>,gedcom_id:int|null} $item
+     */
+    private function isItemVisible(array $item, ?Tree $tree, string $language): bool
+    {
+        return ($item['gedcom_id'] === null || ($tree !== null && $item['gedcom_id'] === $tree->id()))
+            && ($item['languages'] === [] || in_array($language, $item['languages'], true));
     }
 
     /**

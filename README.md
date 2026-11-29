@@ -23,7 +23,7 @@ Here it is!
 
 With this module you can set a new footer item, with or without link to an additional page. You can use it to add your credits or copyright to the footer or to add a link to your own custom page with your privacy policy or additional conditions.
 
-It is a simple module, without fancy extras. It is developed to quickly add a new footer item and optionally page to webtrees, that is it. It does not provide the ability to add different pages per language for example.
+It is a simple module, without fancy extras. It is developed to quickly add a new footer item and optionally page to webtrees, that is it. Each footer item can be limited to selected languages and one family tree. The page content itself cannot be translated into separate versions per language.
 
 Installation & upgrading
 ------------------------
