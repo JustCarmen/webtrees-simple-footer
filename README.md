@@ -18,22 +18,30 @@ Thank you for your support.
 
 Description
 ------------
-Would you like to have an easy solution to add an extra footer item to your webtrees installation?
+Would you like to have an easy solution to add extra footer items to your webtrees installation?
 Here it is!
 
-With this module you can set a new footer item, with or without link to an additional page. You can use it to add your credits or copyright to the footer or to add a link to your own custom page with your privacy policy or additional conditions.
+With this module you can set one or more footer items, with or without link to an additional page. You can use it to add your credits or copyright to the footer or to add a link to your own custom page with your privacy policy or additional conditions.
 
-It is a simple module, without fancy extras. It is developed to quickly add a new footer item and optionally page to webtrees, that is it. Each footer item can be limited to selected languages and one family tree. The page content itself cannot be translated into separate versions per language.
+This simple module is developed to quickly add one or more new footer items and optionally page(s) to webtrees. Each footer item can be limited to selected languages and one family tree. To create translated page versions, add one item per language and give each version the same translation group name. The module does not translate page content automatically.
 
-Installation & upgrading
-------------------------
-[Download][1] and unpack the zip file and place the folder jc-simple-footer-1 in the modules_v4 folder of webtrees. Upload the newly added folder to your server. It is activated by default. Go to the control panel, click in the module section on 'Footers' where you can find the newly added footer item. You can move it up or down to change the order. Click on the tools icon next to the title of the newly added footer item. This will open the settings page where you can set a footer text and if desired, add a page title and text.
+Installation
+------------
+Install using [Custom Module Manager][6] for an easy and convenient way to install webtrees custom modules.
+Open the Custom Module Manager in webtrees, scroll to “Fancy Imagebar”, and click “Install Module”.
 
-Extra footer items and pages
----------------------
-Open the module settings in the control panel to add as many footer items and associated pages as you need. Each footer item can have its own text and optional page title and page text. Leave the page title and page text blank for plain text such as a copyright notice.
+### Manual installation
+Download the [latest release][1] of the module. Unpack the ZIP file and place the folder `jc-simple-footer` in the `modules_v4` folder of webtrees. Upload the new folder to your server. The module is enabled by default. Go to the control panel to adjust the options. You can find the Simple footer module configuration page in the 'Footers' section and on the module page.
 
-Linked pages use a short web address in the form `/tree/TREE-NAME/footer/ITEM-SLUG/ITEM-TITLE`. The module name is not included in the address, just the general name footer.
+Configuration
+-------------
+Go to **Control panel > Modules > Footers**. Use the up and down controls to set the Simple footer module’s position relative to other footer modules. Select the tools icon next to its name to configure its footer items.
+
+Add as many footer items as you like. Each item needs footer text. Add both a page title and page text to make it a link to a custom page; leave both blank to display plain text, such as a copyright notice. Choose whether the item applies to all family trees or just one. Select one or more languages, or leave all languages unchecked to show the item in every active language.
+
+To provide a translated page, create a separate item for each language, select the language for each item, and give the items the same translation group name. When a visitor switches languages, the matching page opens. If no matching item is available, the visitor is redirected to that family tree’s home page.
+
+You can change the order of the footer items made with the Simple footer module relative to each other.
 
 Translation
 -----------
