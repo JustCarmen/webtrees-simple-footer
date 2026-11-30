@@ -1,4 +1,4 @@
-Simple footer module for webtrees
+Simple Footer Module for webtrees
 =================================
 
 [![Latest Release](https://img.shields.io/github/release/JustCarmen/webtrees-simple-footer.svg)][1]
@@ -31,17 +31,17 @@ Install using [Custom Module Manager][6] for an easy and convenient way to insta
 Open the Custom Module Manager in webtrees, scroll to “Fancy Imagebar”, and click “Install Module”.
 
 ### Manual installation
-Download the [latest release][1] of the module. Unpack the ZIP file and place the folder `jc-simple-footer` in the `modules_v4` folder of webtrees. Upload the new folder to your server. The module is enabled by default. Go to the control panel to adjust the options. You can find the Simple footer module configuration page in the 'Footers' section and on the module page.
+Download the [latest release][1] of the module. Unpack the ZIP file and place the folder `jc-simple-footer` in the `modules_v4` folder of webtrees. Upload the new folder to your server. The module is enabled by default. Go to the control panel to adjust the options. You can find the Simple Footer Module configuration page in the 'Footers' section and on the module page.
 
 Configuration
 -------------
-Go to **Control panel > Modules > Footers**. Use the up and down controls to set the Simple footer module’s position relative to other footer modules. Select the tools icon next to its name to configure its footer items.
+Go to **Control panel > Modules > Footers**. Use the up and down controls to set the Simple Footer Module’s position relative to other footer modules. Select the tools icon next to its name to configure its footer items.
 
 Add as many footer items as you like. Each item needs footer text. Add both a page title and page text to make it a link to a custom page; leave both blank to display plain text, such as a copyright notice. Choose whether the item applies to all family trees or just one. Select one or more languages, or leave all languages unchecked to show the item in every active language.
 
 To provide a translated page, create a separate item for each language, select the language for each item, and give the items the same translation group name. When a visitor switches languages, the matching page opens. If no matching item is available, the visitor is redirected to that family tree’s home page.
 
-You can change the order of the footer items made with the Simple footer module relative to each other.
+You can change the order of the footer items made with the Simple Footer Module relative to each other.
 
 Translation
 -----------
