@@ -43,6 +43,23 @@ To provide a translated page, create a separate item for each language, select t
 
 You can change the order of the footer items made with the Simple Footer Module relative to each other.
 
+To change the position of a footer item relative to the standard webtrees footer items or another footer module, use a small JavaScript snippet in the standard webtrees CSS and JS module.
+
+For example, in the webtrees theme, the following code moves a footer item before the contact link:
+
+```javascript
+$(".wt-footer-contact").before($(".jc-simple-footer-1"));
+```
+
+This places the first footer item created by the Simple Footer Module before the contact link.
+
+The Justlight theme has three footer blocks. You can move a footer item created by the Simple Footer Module to another block using this script:
+
+```javascript
+$(".jc-footer-section-2").append($(".jc-simple-footer-3"));
+```
+In this example item 3 has been moved to footer section 2.
+
 Translation
 -----------
 This module contains a few translatable textstrings. Copy the file nl.php into the resources/lang folder and replace the Dutch text with the translation into your own language. Use the official two-letter language code as file name. Look in the webtrees folder resources/lang to find the correct code.
