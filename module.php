@@ -20,7 +20,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Fisharebest\Webtrees\Module\AbstractModule;
 use Fisharebest\Webtrees\Module\ModuleConfigTrait;
-use Fisharebest\Webtrees\Module\ModuleCustomTrait;
+use JustCarmen\Webtrees\Traits\ModuleCustomTrait;
 use Fisharebest\Webtrees\Module\ModuleFooterTrait;
 use Fisharebest\Webtrees\Module\ModuleConfigInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
@@ -55,12 +55,30 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
 
     protected const ROUTE_URL   = '/tree/{tree}/jc-simple-footer/{footer}';
 
-    // Module constants
-    public const CUSTOM_AUTHOR = 'JustCarmen';
+    /**
+     * @var string
+     */
     public const CUSTOM_VERSION = '1.2';
-    public const GITHUB_REPO = 'webtrees-simple-footer';
-    public const AUTHOR_WEBSITE = 'https://justcarmen.nl';
-    public const CUSTOM_SUPPORT_URL = self::AUTHOR_WEBSITE . '/modules-webtrees-2/simple-footer/';
+
+    /**
+     * @var string
+     */
+    public const CUSTOM_AUTHOR = 'JustCarmen';
+
+    /**
+     * @var string
+     */
+    private const GITHUB_REPO = self::CUSTOM_AUTHOR . '/webtrees-simple-footer';
+
+    /**
+     * @var string
+     */
+    public const CUSTOM_SUPPORT_URL = 'https://github.com/' . self::GITHUB_REPO . '/issues';
+
+    /**
+     * @var string
+     */
+    public const CUSTOM_LATEST_VERSION = 'https://api.github.com/repos/' . self::GITHUB_REPO . '/releases/latest';
 
     /**
      * How should this module be identified in the control panel, etc.?
