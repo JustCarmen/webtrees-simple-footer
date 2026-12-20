@@ -14,11 +14,11 @@
 let mix = require('laravel-mix');
 require('laravel-mix-clean');
 
-const dist_dir = 'dist/jc-simple-footer-1';
+const dist_dir = 'dist/jc-simple-footer';
 
 mix
   .setPublicPath('./dist')
-  .copyDirectory('resources', dist_dir + '/vendor')
+  .copyDirectory('vendor', dist_dir + '/vendor')
   .copyDirectory('resources', dist_dir + '/resources')
   .copy('module.php', dist_dir)
   .copy('LICENSE.md', dist_dir)
