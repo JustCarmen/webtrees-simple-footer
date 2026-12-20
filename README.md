@@ -27,8 +27,8 @@ This simple module is developed to quickly add one or more new footer items and 
 
 Installation
 ------------
-Install using [Custom Module Manager][6] for an easy and convenient way to install webtrees custom modules.
-Open the Custom Module Manager in webtrees, scroll to “Fancy Imagebar”, and click “Install Module”.
+Install using [Custom Module Manager][4] for an easy and convenient way to install webtrees custom modules.
+Open the Custom Module Manager in webtrees, scroll to “Simple Footer Module”, and click “Install Module”.
 
 ### Manual installation
 Download the [latest release][1] of the module. Unpack the ZIP file and place the folder `jc-simple-footer` in the `modules_v4` folder of webtrees. Upload the new folder to your server. The module is enabled by default. Go to the control panel to adjust the options. You can find the Simple Footer Module configuration page in the 'Footers' section and on the module page.
@@ -71,3 +71,4 @@ This is a simple module and provided as is. Nevertheless it contains all the fea
  [1]: https://github.com/JustCarmen/webtrees-simple-footer/releases/latest
  [2]: https://webtrees.github.io/download/
  [3]: https://github.com/JustCarmen/webtrees-simple-footer/issues?state=open
+ [4]: https://github.com/Jefferson49/CustomModuleManager
