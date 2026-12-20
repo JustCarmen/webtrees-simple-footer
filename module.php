@@ -26,6 +26,7 @@ use Fisharebest\Webtrees\Module\ModuleConfigInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleFooterInterface;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersAction;
+use JustCarmen\Webtrees\Internationalization\MoreI18N;
 
 use function array_column;
 use function array_key_exists;
@@ -239,7 +240,7 @@ return new class extends AbstractModule implements ModuleCustomInterface, Module
 
         $this->setPreference('footer-items', json_encode($items, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
-        $message = I18N::translate('The preferences for the module “%s” have been updated.', $this->title());
+        $message = MoreI18N::xlate('The preferences for the module “%s” have been updated.', $this->title());
         FlashMessages::addMessage($message, 'success');
 
         return redirect(route(ModulesFootersAction::class));

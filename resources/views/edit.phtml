@@ -3,6 +3,7 @@
 use Fisharebest\Webtrees\Http\RequestHandlers\ControlPanel;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModulesFootersPage;
 use Fisharebest\Webtrees\I18N;
+use JustCarmen\Webtrees\Internationalization\MoreI18N;
 
 /**
  * @var array<int,array{id:string,footer_text:string,page_title:string,page_body:string,translation_group:string,languages:array<int,string>,gedcom_id:int|null}> $footer_items
@@ -13,7 +14,7 @@ $title = I18N::translate('Edit footer');
 
 ?>
 
-<?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => I18N::translate('Control panel'), route(ModulesFootersPage::class) => I18N::translate('Footers'), $title]]) ?>
+<?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => MoreI18N::xlate('Control panel'), route(ModulesFootersPage::class) => MoreI18N::xlate('Footers'), $title]]) ?>
 
 <h1><?= $title ?></h1>
 
@@ -24,7 +25,7 @@ $title = I18N::translate('Edit footer');
             <fieldset class="jc-simple-footer-item border rounded p-3 mb-3">
                 <div class="row mb-3">
                     <label for="footer-text-<?= $index ?>" class="col-sm-3 col-form-label">
-                        <?= I18N::translate('Footer') ?>
+                        <?= moreI18N::xlate('Footer') ?>
                     </label>
                     <div class="col-sm-9">
                         <input type="text" class="form-control" name="footer-text[]" id="footer-text-<?= $index ?>"
@@ -81,7 +82,7 @@ $title = I18N::translate('Edit footer');
                 </div>
                 <div class="row mb-3">
                     <label class="col-sm-3 col-form-label jc-simple-footer-tree-label" for="footer-tree-<?= $index ?>">
-                        <?= I18N::translate('Family tree') ?>
+                        <?= MoreI18N::xlate('Family tree') ?>
                     </label>
                     <div class="col-sm-9">
                         <?= view('components/select', [
@@ -95,15 +96,15 @@ $title = I18N::translate('Edit footer');
                 </div>
                 <div class="text-end">
                     <button type="button" class="btn btn-outline-secondary jc-simple-footer-up"
-                        aria-label="<?= e(I18N::translate('Move up')) ?>" title="<?= e(I18N::translate('Move up')) ?>">
+                        aria-label="<?= e(MoreI18N::xlate('Move up')) ?>" title="<?= e(MoreI18N::xlate('Move up')) ?>">
                         <?= view('icons/arrow-up') ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary jc-simple-footer-down"
-                        aria-label="<?= e(I18N::translate('Move down')) ?>" title="<?= e(I18N::translate('Move down')) ?>">
+                        aria-label="<?= e(MoreI18N::xlate('Move down')) ?>" title="<?= e(MoreI18N::xlate('Move down')) ?>">
                         <?= view('icons/arrow-down') ?>
                     </button>
                     <button type="button" class="btn btn-outline-danger jc-simple-footer-remove">
-                        <?= I18N::translate('remove') ?>
+                        <?= MoreI18N::xlate('Remove') ?>
                     </button>
                 </div>
             </fieldset>
@@ -144,7 +145,7 @@ $title = I18N::translate('Edit footer');
             </div>
             <div class="row mb-3">
                 <label class="col-sm-3 col-form-label">
-                    <?= I18N::translate('Show this block for which languages') ?>
+                    <?= MoreI18N::xlate('Show this block for which languages') ?>
                 </label>
                 <div class="col-sm-9">
                     <div style="columns: auto 12rem">
@@ -162,7 +163,7 @@ $title = I18N::translate('Edit footer');
             </div>
             <div class="row mb-3">
                 <label class="col-sm-3 col-form-label jc-simple-footer-tree-label" for="footer-tree-__INDEX__">
-                    <?= I18N::translate('Family tree') ?>
+                    <?= MoreI18N::xlate('Family tree') ?>
                 </label>
                 <div class="col-sm-9">
                     <?= view('components/select', [
@@ -176,11 +177,11 @@ $title = I18N::translate('Edit footer');
             </div>
             <div class="text-end">
                 <button type="button" class="btn btn-outline-secondary jc-simple-footer-up"
-                    aria-label="<?= e(I18N::translate('Move up')) ?>" title="<?= e(I18N::translate('Move up')) ?>">
+                    aria-label="<?= e(MoreI18N::xlate('Move up')) ?>" title="<?= e(MoreI18N::xlate('Move up')) ?>">
                     <?= view('icons/arrow-up') ?>
                 </button>
                 <button type="button" class="btn btn-outline-secondary jc-simple-footer-down"
-                    aria-label="<?= e(I18N::translate('Move down')) ?>" title="<?= e(I18N::translate('Move down')) ?>">
+                    aria-label="<?= e(MoreI18N::xlate('Move down')) ?>" title="<?= e(MoreI18N::xlate('Move down')) ?>">
                     <?= view('icons/arrow-down') ?>
                 </button>
                 <button type="button" class="btn btn-outline-danger jc-simple-footer-remove">
@@ -203,7 +204,7 @@ $title = I18N::translate('Edit footer');
         <div class="offset-sm-3 col-sm-9">
             <button type="submit" class="btn btn-primary">
                 <?= view('icons/save') ?>
-                <?= I18N::translate('save') ?>
+                <?= MoreI18N::xlate('save') ?>
             </button>
         </div>
     </div>
